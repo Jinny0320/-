@@ -1,0 +1,33 @@
+name: 召集 AI 團隊
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 短影音題材
+        required: true
+        default: 下班後主管傳來「在嗎？」
+permissions:
+  contents: write
+concurrency: ai-team
+jobs:
+  team:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 團隊開會
+        env:
+          TOPIC: ${{ inputs.topic }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 team.py
+      - name: 存回專案
+        run: |
+          git config user.name "ai-team"
+          git config user.email "ai-team@users.noreply.github.com"
+          git add results
+          git commit -m "新增團隊成果"
+          git push
